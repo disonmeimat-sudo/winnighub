@@ -40,3 +40,6 @@
 .admin-actions-clear{border:1px solid #a94d65;background:#6b2e443d;color:#ffabb8;border-radius:8px;padding:8px 12px;font-size:10px;font-weight:700}
 .admin-actions-clear:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:650px){.checkout-modal{padding:20px}.payment-admin-head>div{align-items:flex-end;flex-direction:column;gap:7px}}
+
+/* Make the main Get VIP Tickets call-to-action more prominent on phones */
+@media(max-width:650px){.hero-actions .button{min-width:210px;min-height:50px;padding:15px 22px;justify-content:space-between}}
