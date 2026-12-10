@@ -11,6 +11,7 @@ export async function initDb() {
     CREATE INDEX IF NOT EXISTS matches_kickoff_idx ON matches(kickoff);
     CREATE TABLE IF NOT EXISTS yesterday_winnings (id BIGSERIAL PRIMARY KEY,title TEXT NOT NULL,details TEXT NOT NULL DEFAULT '',odds TEXT NOT NULL DEFAULT '',result TEXT NOT NULL DEFAULT 'Won',winning_date DATE NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
     CREATE INDEX IF NOT EXISTS yesterday_winnings_date_idx ON yesterday_winnings(winning_date DESC);
+    CREATE TABLE IF NOT EXISTS vip_payments (id BIGSERIAL PRIMARY KEY,reference TEXT NOT NULL UNIQUE,plan TEXT NOT NULL,amount NUMERIC(10,2) NOT NULL,phone TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'INITIATING',provider_transaction_id TEXT UNIQUE,mpesa_receipt TEXT,provider_result TEXT,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
   `);
 }
 export async function listMatches({publishedOnly=true}={}) {
