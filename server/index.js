@@ -10,7 +10,7 @@ const app=express(),PORT=Number(process.env.PORT||4000),JWT_SECRET=process.env.J
 if(!JWT_SECRET||JWT_SECRET.length<32)throw new Error("JWT_SECRET must be at least 32 characters.");
 if(!ADMIN_EMAIL||!ADMIN_PASSWORD||ADMIN_PASSWORD.length<12)throw new Error("Set ADMIN_EMAIL and ADMIN_PASSWORD (12+ characters).");
 if(process.env.PALPLUSS_BASE_URL)process.env.PALPLUSS_BASE_URL=process.env.PALPLUSS_BASE_URL;
-const ready=(async()=>{await initDb();const r=await pool.query("SELECT id FROM admins WHERE email=$1",[ADMIN_EMAIL]);if(!r.rowCount)await pool.query("INSERT INTO admins(email,password_hash) VALUES($1,$2)",[ADMIN_EMAIL,await bcrypt.hash(ADMIN_PASSWORD,12)]);})();
+const ready=(async()=>{await initDb();const r=await pool.query("SELECT id FROM admins WHERE email=$1",[ADMIN_EMAIL]);if(!r.rowCount)await pool.query("INSERT INTO admins(email,password_hash) VALUES($1,$2) ON CONFLICT (email) DO NOTHING",[ADMIN_EMAIL,await bcrypt.hash(ADMIN_PASSWORD,12)]);})();
 app.disable("x-powered-by");app.use(express.json({limit:"30kb"}));app.use(cookieParser());app.use(async(_q,_s,n)=>{try{await ready;n();}catch(e){n(e);}});
 app.use((_q,res,n)=>{res.setHeader("X-Content-Type-Options","nosniff");res.setHeader("Referrer-Policy","strict-origin-when-cross-origin");res.setHeader("X-Frame-Options","DENY");n();});
 const cookie={httpOnly:true,secure:production,sameSite:"strict",path:"/",maxAge:8*60*60*1000};
