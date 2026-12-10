@@ -102,7 +102,7 @@ function App() {
       </section>
 
       <section className="vip-section" id="vip"><div className="vip-intro"><div className="eyebrow">UNLOCK MORE</div><h2>Get VIP Tickets.</h2><p>Choose an access period that works for you. VIP access provides curated match insights — never a promise of winnings.</p></div>
-        <div className="plans">{plans.map(plan => <article className={`plan-card ${plan.popular ? "popular" : ""}`} key={plan.name}>{plan.popular && <div className="popular-label">MOST POPULAR</div>}<div className="plan-name">{plan.name}</div><div className="plan-price"><small>KSh</small>{money(plan.price)}</div><div className="plan-period">per {plan.period}</div><p>{plan.detail}</p><a className={plan.popular ? "button button-primary" : "button button-dark"} href="mailto:hello@winninghub.example?subject=WinningHub%20VIP%20Ticket%20Enquiry">Get {plan.name} access <span>↗</span></a></article>)}</div>
+        <div className="plans">{plans.map(plan => <article className={`plan-card ${plan.popular ? "popular" : ""}`} key={plan.name}>{plan.popular && <div className="popular-label">MOST POPULAR</div>}<div className="plan-name">{plan.name}</div><div className="plan-price"><small>KSh</small>{money(plan.price)}</div><div className="plan-period">per {plan.period}</div><p>{plan.detail}</p><a className={plan.popular ? "button button-primary" : "button button-dark"} href="#payment-note">Get {plan.name} access <span>↗</span></a></article>)}</div>
         <p className="payment-note">Online payment is not enabled yet. Contact the site administrator to arrange access. Do not send money to unverified numbers.</p>
       </section>
 
