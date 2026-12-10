@@ -25,3 +25,18 @@
 .admin-tabs button.active{background:#a88aff;color:#1a1230;border-color:#a88aff;font-weight:800}
 .match-form textarea{min-height:75px;resize:vertical}
 @media(max-width:700px){.payment-panel{grid-template-columns:1fr;padding:20px}.payment-panel .payment-note{grid-column:auto}.winnings-grid{grid-template-columns:1fr}.winnings-section{padding:60px 18px}.admin-tabs{flex-wrap:wrap}}
+
+/* Centered VIP checkout popup and admin payment controls */
+.checkout-backdrop{z-index:30;backdrop-filter:blur(8px)}
+.checkout-modal{width:min(470px,100%);max-height:90vh;overflow:auto;background:#1b1732;border:1px solid #8064bd;border-radius:20px;padding:26px;box-shadow:0 30px 100px #000b;animation:fade .2s ease-out}
+.checkout-modal .modal-head h2{font:700 25px 'Space Grotesk';margin:8px 0 14px}
+.checkout-description{font-size:12px;line-height:1.7;color:#aaa4bf;margin:0 0 18px}
+.checkout-summary{display:flex;align-items:center;justify-content:space-between;padding:15px;background:#292144;border:1px solid var(--line);border-radius:12px;margin-bottom:18px;font-size:12px;color:#c9c0df}
+.checkout-summary strong{font:700 19px 'Space Grotesk';color:#fff}
+.checkout-modal .payment-form{gap:14px}
+.checkout-modal .payment-form .button{width:100%}
+.checkout-modal .payment-note{text-align:left;line-height:1.7;margin-top:16px}
+.payment-admin-head>div{display:flex;align-items:center;gap:12px}
+.admin-actions-clear{border:1px solid #a94d65;background:#6b2e443d;color:#ffabb8;border-radius:8px;padding:8px 12px;font-size:10px;font-weight:700}
+.admin-actions-clear:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:650px){.checkout-modal{padding:20px}.payment-admin-head>div{align-items:flex-end;flex-direction:column;gap:7px}}
