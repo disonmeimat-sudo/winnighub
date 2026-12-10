@@ -41,5 +41,5 @@
 .admin-actions-clear:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:650px){.checkout-modal{padding:20px}.payment-admin-head>div{align-items:flex-end;flex-direction:column;gap:7px}}
 
-/* Stack the main calls to action vertically on phones: VIP first, Explore below */
-@media(max-width:650px){.hero-actions{flex-direction:column;align-items:flex-start;gap:14px}.hero-actions .button{order:0;width:min(100%,280px);min-width:210px;min-height:50px;padding:15px 22px;justify-content:space-between}.hero-actions .text-link{order:1;padding:4px 0}}
+/* Mobile hero actions: matching wide buttons, with green VIP emphasis */
+@media(max-width:650px){.hero-actions{flex-direction:column;align-items:flex-start;gap:14px}.hero-actions .button{order:0;width:min(100%,280px);min-width:210px;min-height:52px;padding:15px 22px;justify-content:space-between;background:#39e879;color:#07140b;box-shadow:0 10px 30px #39e87930}.hero-actions .text-link{order:1;display:inline-flex;align-items:center;justify-content:space-between;width:min(100%,280px);min-width:210px;min-height:52px;padding:15px 22px;border:1px solid #39e879;border-radius:12px;background:#101b16;color:#39e879;font-size:13px;font-weight:700}.hero-actions .text-link span{margin-left:12px}}
