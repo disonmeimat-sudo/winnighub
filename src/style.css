@@ -43,3 +43,8 @@
 
 /* Mobile hero actions: matching wide buttons, with green VIP emphasis */
 @media(max-width:650px){.hero-actions{flex-direction:column;align-items:flex-start;gap:14px}.hero-actions .button{order:0;width:min(100%,280px);min-width:210px;min-height:52px;padding:15px 22px;justify-content:space-between;background:#39e879;color:#07140b;box-shadow:0 10px 30px #39e87930}.hero-actions .text-link{order:1;display:inline-flex;align-items:center;justify-content:space-between;width:min(100%,280px);min-width:210px;min-height:52px;padding:15px 22px;border:1px solid #39e879;border-radius:12px;background:#101b16;color:#39e879;font-size:13px;font-weight:700}.hero-actions .text-link span{margin-left:12px}}
+
+
+/* VIP plan access buttons: green background with white text */
+.plan-card .button{background:#39e879;color:#fff;box-shadow:0 10px 28px #39e87925}
+.plan-card .button:hover{background:#2fd66d;color:#fff}
