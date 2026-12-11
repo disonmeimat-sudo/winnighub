@@ -9,7 +9,15 @@ import {pool,initDb,listMatches} from "./db.js";
 const app=express(),PORT=Number(process.env.PORT||4000),JWT_SECRET=process.env.JWT_SECRET,ADMIN_EMAIL=process.env.ADMIN_EMAIL?.trim().toLowerCase(),ADMIN_PASSWORD=process.env.ADMIN_PASSWORD,production=process.env.NODE_ENV==="production";
 if(!JWT_SECRET||JWT_SECRET.length<32)throw new Error("JWT_SECRET must be at least 32 characters.");
 if(!ADMIN_EMAIL||!ADMIN_PASSWORD||ADMIN_PASSWORD.length<12)throw new Error("Set ADMIN_EMAIL and ADMIN_PASSWORD (12+ characters).");
-if(process.env.PALPLUSS_BASE_URL)process.env.PALPLUSS_BASE_URL=process.env.PALPLUSS_BASE_URL;
+if (process.env.PALPLUSS_BASE_URL?.trim()) {
+  // The SDK appends endpoint paths such as /payments/stk to its base URL.
+  // Keep the API version prefix even when Vercel stores only the host URL.
+  const configuredBaseUrl = new URL(process.env.PALPLUSS_BASE_URL.trim());
+  const basePath = configuredBaseUrl.pathname.replace(/\/+$/, "");
+  if (!basePath) configuredBaseUrl.pathname = "/v1";
+  else if (!/\/v1$/i.test(basePath)) configuredBaseUrl.pathname = `${basePath}/v1`;
+  process.env.PALPLUSS_BASE_URL = configuredBaseUrl.toString().replace(/\/+$/, "");
+}
 let readinessPromise;
 
 async function initializeApplication() {
