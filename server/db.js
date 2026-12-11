@@ -1,7 +1,22 @@
 import pg from "pg";
 const { Pool } = pg;
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required.");
-export const pool = new Pool({connectionString:process.env.DATABASE_URL,ssl:{rejectUnauthorized:false},max:5,idleTimeoutMillis:30000,connectionTimeoutMillis:10000});
+export const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: { rejectUnauthorized: false },
+  // Keep the per-serverless-instance connection footprint small.
+  max: 3,
+  idleTimeoutMillis: 10000,
+  connectionTimeoutMillis: 8000,
+  keepAlive: true,
+  keepAliveInitialDelayMillis: 10000,
+  maxUses: 7500
+});
+
+pool.on("error", (error) => {
+  // Never log DATABASE_URL or credentials.
+  console.error("Unexpected idle PostgreSQL client error:", error.message);
+});
 
 export async function initDb() {
   await pool.query(`
