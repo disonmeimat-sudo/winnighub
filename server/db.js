@@ -11,7 +11,10 @@ export async function initDb() {
     CREATE INDEX IF NOT EXISTS matches_kickoff_idx ON matches(kickoff);
     CREATE TABLE IF NOT EXISTS yesterday_winnings (id BIGSERIAL PRIMARY KEY,title TEXT NOT NULL,details TEXT NOT NULL DEFAULT '',odds TEXT NOT NULL DEFAULT '',result TEXT NOT NULL DEFAULT 'Won',winning_date DATE NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
     CREATE INDEX IF NOT EXISTS yesterday_winnings_date_idx ON yesterday_winnings(winning_date DESC);
-    CREATE TABLE IF NOT EXISTS vip_payments (id BIGSERIAL PRIMARY KEY,reference TEXT NOT NULL UNIQUE,plan TEXT NOT NULL,amount NUMERIC(10,2) NOT NULL,phone TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'INITIATING',provider_transaction_id TEXT UNIQUE,mpesa_receipt TEXT,provider_result TEXT,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+    CREATE TABLE IF NOT EXISTS vip_payments (id BIGSERIAL PRIMARY KEY,reference TEXT NOT NULL UNIQUE,plan TEXT NOT NULL,amount NUMERIC(10,2) NOT NULL,phone TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'INITIATING',account_number SMALLINT CHECK(account_number IN (1,2)),provider_transaction_id TEXT UNIQUE,mpesa_receipt TEXT,provider_result TEXT,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+    ALTER TABLE vip_payments ADD COLUMN IF NOT EXISTS account_number SMALLINT;
+    CREATE TABLE IF NOT EXISTS vip_payment_router (id SMALLINT PRIMARY KEY CHECK(id=1),next_account SMALLINT NOT NULL CHECK(next_account IN (1,2)));
+    INSERT INTO vip_payment_router(id,next_account) VALUES(1,1) ON CONFLICT(id) DO NOTHING;
   `);
 }
 export async function listMatches({publishedOnly=true}={}) {
