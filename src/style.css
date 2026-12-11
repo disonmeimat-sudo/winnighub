@@ -56,3 +56,8 @@
 .tip-result-grid small,.tip-result-grid strong{display:block}
 .tip-result-grid small{font-size:9px;font-weight:800;letter-spacing:1.2px;color:#a99acb;margin-bottom:7px}
 .tip-result-grid strong{font:600 14px 'Space Grotesk';overflow-wrap:anywhere;color:#f5f0ff}
+
+
+/* Green match information tiles with white labels and values */
+.tip-result-grid>div{background:#168b45;border:1px solid #39e879;color:#fff}
+.tip-result-grid small,.tip-result-grid strong{color:#fff}
