@@ -10,8 +10,69 @@ const app=express(),PORT=Number(process.env.PORT||4000),JWT_SECRET=process.env.J
 if(!JWT_SECRET||JWT_SECRET.length<32)throw new Error("JWT_SECRET must be at least 32 characters.");
 if(!ADMIN_EMAIL||!ADMIN_PASSWORD||ADMIN_PASSWORD.length<12)throw new Error("Set ADMIN_EMAIL and ADMIN_PASSWORD (12+ characters).");
 if(process.env.PALPLUSS_BASE_URL)process.env.PALPLUSS_BASE_URL=process.env.PALPLUSS_BASE_URL;
-const ready=(async()=>{await initDb();const r=await pool.query("SELECT id FROM admins WHERE email=$1",[ADMIN_EMAIL]);if(!r.rowCount)await pool.query("INSERT INTO admins(email,password_hash) VALUES($1,$2) ON CONFLICT (email) DO NOTHING",[ADMIN_EMAIL,await bcrypt.hash(ADMIN_PASSWORD,12)]);})();
-app.disable("x-powered-by");app.use(express.json({limit:"30kb"}));app.use(cookieParser());app.use(async(_q,_s,n)=>{try{await ready;n();}catch(e){n(e);}});
+let readinessPromise;
+
+async function initializeApplication() {
+  let lastError;
+  // A short retry handles transient Neon/Vercel connection establishment failures.
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      await initDb();
+      const existingAdmin = await pool.query(
+        "SELECT id FROM admins WHERE email=$1",
+        [ADMIN_EMAIL]
+      );
+      if (!existingAdmin.rowCount) {
+        await pool.query(
+          "INSERT INTO admins(email,password_hash) VALUES($1,$2) ON CONFLICT (email) DO NOTHING",
+          [ADMIN_EMAIL, await bcrypt.hash(ADMIN_PASSWORD, 12)]
+        );
+      }
+      return;
+    } catch (error) {
+      lastError = error;
+      console.error("WinningHub database initialization attempt failed:", {
+        attempt,
+        code: error.code || "UNKNOWN",
+        message: error.message
+      });
+      if (attempt < 2) {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      }
+    }
+  }
+  throw lastError;
+}
+
+function ensureReady() {
+  if (!readinessPromise) {
+    readinessPromise = initializeApplication().catch((error) => {
+      // Clear the rejected promise so a later request can retry initialization.
+      readinessPromise = undefined;
+      throw error;
+    });
+  }
+  return readinessPromise;
+}
+app.disable("x-powered-by");
+app.use(express.json({ limit: "30kb" }));
+app.use(cookieParser());
+app.use(async (req, res, next) => {
+  // Keep health checks available even while the database is recovering.
+  if (req.path === "/api/health") return next();
+  try {
+    await ensureReady();
+    next();
+  } catch (error) {
+    console.error("WinningHub startup is not ready:", {
+      code: error.code || "UNKNOWN",
+      message: error.message
+    });
+    res.status(503).json({
+      error: "Service temporarily unavailable while the database connection is recovering. Please retry shortly."
+    });
+  }
+});
 app.use((_q,res,n)=>{res.setHeader("X-Content-Type-Options","nosniff");res.setHeader("Referrer-Policy","strict-origin-when-cross-origin");res.setHeader("X-Frame-Options","DENY");n();});
 const cookie={httpOnly:true,secure:production,sameSite:"strict",path:"/",maxAge:8*60*60*1000};
 function auth(req,res,next){try{if(!req.cookies.wh_admin)return res.status(401).json({error:"Please sign in."});req.admin=jwt.verify(req.cookies.wh_admin,JWT_SECRET);next();}catch{res.clearCookie("wh_admin",cookie);return res.status(401).json({error:"Session expired. Sign in again."});}}
